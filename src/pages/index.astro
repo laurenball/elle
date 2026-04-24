@@ -1,17 +1,116 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import WorkItem from '../components/WorkItem.astro';
+import writing from '../data/writing.json';
 
+const recent = [...writing]
+  .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+  .slice(0, 2);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout
+  title="Elle"
+  description="Writer and editor based in [city]. Staff writer at The Vernacular."
+>
+  <SiteHeader />
+
+  <main class="max-w-3xl mx-auto px-6 py-16 flex-1">
+
+    <!-- HERO -->
+    <section class="mb-20">
+      <h1 class="text-5xl sm:text-6xl font-semibold tracking-tight text-zinc-900 mb-4 leading-none">
+        <!-- TODO: Replace "Elle" with your full name -->
+        Elle
+      </h1>
+      <p class="text-lg text-stone-600 mb-8 font-medium">
+        <!-- TODO: Replace this descriptor with your one-line professional positioning — what you do, for whom, and what makes you distinct. Current placeholder: -->
+        Love is god
+      </p>
+      <div class="text-base text-zinc-600 leading-relaxed space-y-4 max-w-xl">
+        <!-- TODO: Write 2–3 sentences introducing yourself. Who you are, what you cover, and what draws you to the work. Should sound like you. -->
+        <p>
+          Placeholder intro paragraph one. This is where you describe your background,
+          what you write about, and what animates your work. Keep it specific — readers
+          decide within two sentences whether they want to know more.
+        </p>
+        <p>
+          Placeholder intro paragraph two. Optional. Use it to establish stakes or
+          name a beat you cover.
+        </p>
+      </div>
+    </section>
+
+    <!-- SELECTED WRITING -->
+    <section class="mb-20">
+      <h2 class="text-xs font-semibold tracking-widest uppercase text-zinc-400 mb-8">
+        Selected Writing
+      </h2>
+
+      <div>
+        {recent.map((piece) => (
+          <WorkItem
+            title={piece.title}
+            publication={piece.publication}
+            url={piece.url}
+            date={piece.date}
+            excerpt={piece.excerpt}
+          />
+        ))}
+      </div>
+
+      <div class="mt-8">
+        <a
+          href="/writing"
+          class="text-sm text-stone-600 hover:text-zinc-900 transition-colors font-medium"
+        >
+          See all writing &rarr;
+        </a>
+      </div>
+    </section>
+
+    <!-- PROJECTS TEASER -->
+    <section class="mb-20">
+      <h2 class="text-xs font-semibold tracking-widest uppercase text-zinc-400 mb-8">
+        Projects
+      </h2>
+      <div class="max-w-xl">
+        <!-- TODO: Write 1–2 sentences describing your side projects — photo work, creative experiments, other initiatives. What do they have in common, or what draws you to them outside the editorial work? -->
+        <p class="text-base text-zinc-600 leading-relaxed mb-4">
+          Placeholder projects teaser. A sentence or two about the kinds of side projects
+          and creative work that exist outside of writing — photo, research, experiments,
+          whatever it is.
+        </p>
+        <a
+          href="/projects"
+          class="text-sm text-stone-600 hover:text-zinc-900 transition-colors font-medium"
+        >
+          See projects &rarr;
+        </a>
+      </div>
+    </section>
+
+    <!-- CONTACT CTA -->
+    <section class="border-t border-zinc-100 pt-12">
+      <div class="max-w-xl">
+        <h2 class="text-xs font-semibold tracking-widest uppercase text-zinc-400 mb-4">
+          Get in touch
+        </h2>
+        <!-- TODO: Update the contact CTA text to reflect what kinds of inquiries you want — pitches, commissions, collaborations, etc. -->
+        <p class="text-base text-zinc-600 leading-relaxed mb-4">
+          Placeholder contact note. Open to editorial commissions, pitches, and
+          collaborations.
+        </p>
+        <a
+          href="/contact"
+          class="text-sm text-stone-600 hover:text-zinc-900 transition-colors font-medium"
+        >
+          Contact &rarr;
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

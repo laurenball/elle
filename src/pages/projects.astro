@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+---
+
+<BaseLayout
+  title="Projects — Elle"
+  description="Side projects and creative work by Elle."
+>
+  <SiteHeader />
+
+  <main class="max-w-3xl mx-auto px-6 py-16 flex-1">
+    <header class="mb-12">
+      <h1 class="text-3xl font-semibold tracking-tight text-zinc-900 mb-4">Projects</h1>
+      <p class="text-base text-zinc-500 max-w-xl leading-relaxed">
+        <!-- TODO: Replace with a 1–2 sentence description of what lives here — photo work, research projects, experiments, creative side work. What do these have in common? What draws you to them? -->
+        Content coming soon. This page will host side projects, a photo gallery,
+        and other creative work outside of editorial writing.
+      </p>
+    </header>
+
+    <!-- TODO: Build out this page with your actual projects.
+         Suggested sections:
+         - Photo gallery (link to /gallery or embed a grid here)
+         - Research or long-form projects
+         - Experiments, collaborations, or other creative work
+         Each project: title, brief description, link or image.
+    -->
+    <div class="border-t border-zinc-100 pt-12">
+      <p class="text-sm text-zinc-400">More here soon.</p>
+    </div>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

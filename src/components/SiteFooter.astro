@@ -1,0 +1,44 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-zinc-100 mt-auto">
+  <div class="max-w-3xl mx-auto px-6 py-8 flex flex-wrap gap-y-4 items-center justify-between">
+    <p class="text-sm text-zinc-400">
+      <!-- TODO: Replace "Elle" with your full name -->
+      &copy; {year} Elle
+    </p>
+
+    <nav>
+      <ul class="flex items-center gap-5 list-none m-0 p-0">
+        <li>
+          <a
+            href="https://thevernacular.org/authors/elle"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-sm text-zinc-400 hover:text-zinc-700 transition-colors"
+          >
+            The Vernacular
+          </a>
+        </li>
+        <!-- TODO: Add links to LinkedIn, Twitter/X, or other relevant professional profiles -->
+        <li>
+          <a
+            href="/writing"
+            class="text-sm text-zinc-400 hover:text-zinc-700 transition-colors"
+          >
+            Writing
+          </a>
+        </li>
+        <li>
+          <a
+            href="/contact"
+            class="text-sm text-zinc-400 hover:text-zinc-700 transition-colors"
+          >
+            Contact
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</footer>

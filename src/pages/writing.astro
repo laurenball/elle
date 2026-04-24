@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import WorkItem from '../components/WorkItem.astro';
+import writing from '../data/writing.json';
+
+const pieces = [...writing].sort(
+  (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+);
+---
+
+<BaseLayout
+  title="Writing — Elle"
+  description="Articles and essays by Elle, published in The Vernacular."
+>
+  <SiteHeader />
+
+  <main class="max-w-3xl mx-auto px-6 py-16 flex-1">
+    <header class="mb-12 max-w-xl">
+      <h1 class="text-3xl font-semibold tracking-tight text-zinc-900 mb-4">Writing</h1>
+      <!-- TODO: Write a brief intro sentence linking to The Vernacular. Something like: "My work appears in [The Vernacular](https://thevernacular.org), where I cover [beat/subject]." Keep it one sentence. -->
+      <p class="text-base text-zinc-500 leading-relaxed">
+        Placeholder intro. A sentence linking to{' '}
+        <a
+          href="https://thevernacular.org"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-stone-600 hover:text-zinc-900 transition-colors underline underline-offset-2"
+        >
+          The Vernacular
+        </a>{' '}
+        and describing what you cover there.
+      </p>
+    </header>
+
+    <div>
+      {pieces.map((piece) => (
+        <WorkItem
+          title={piece.title}
+          publication={piece.publication}
+          url={piece.url}
+          date={piece.date}
+          excerpt={piece.excerpt}
+        />
+      ))}
+    </div>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>
