@@ -2,34 +2,57 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import projects from '../data/projects.json';
 ---
 
 <BaseLayout
   title="Projects — Elle"
-  description="Side projects and creative work by Elle."
+  description="Side projects, research, and creative work by Elle."
 >
   <SiteHeader />
 
   <main class="max-w-3xl mx-auto px-6 py-16 flex-1">
     <header class="mb-12">
       <h1 class="text-3xl font-semibold tracking-tight text-zinc-900 mb-4">Projects</h1>
+      <!-- TODO: Write 1–2 sentences describing what lives here — photo work, research, creative experiments. -->
       <p class="text-base text-zinc-500 max-w-xl leading-relaxed">
-        <!-- TODO: Replace with a 1–2 sentence description of what lives here — photo work, research projects, experiments, creative side work. What do these have in common? What draws you to them? -->
-        Content coming soon. This page will host side projects, a photo gallery,
-        and other creative work outside of editorial writing.
+        Side projects and research outside of editorial writing — health guides, photo work, and other experiments.
       </p>
     </header>
 
-    <!-- TODO: Build out this page with your actual projects.
-         Suggested sections:
-         - Photo gallery (link to /gallery or embed a grid here)
-         - Research or long-form projects
-         - Experiments, collaborations, or other creative work
-         Each project: title, brief description, link or image.
-    -->
-    <div class="border-t border-zinc-100 pt-12">
-      <p class="text-sm text-zinc-400">More here soon.</p>
+    <div>
+      {projects.map((project) => (
+        <article class="py-7 border-b border-zinc-100 last:border-b-0">
+          <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-2">
+            <h2 class="text-base font-medium text-zinc-900">
+              <a
+                href={`/projects/${project.slug}`}
+                class="hover:text-stone-600 transition-colors"
+              >
+                {project.title}
+              </a>
+            </h2>
+            {project.tags.map((tag) => (
+              <span class="text-xs text-zinc-400 border border-zinc-200 rounded px-1.5 py-0.5 leading-none">
+                {tag}
+              </span>
+            ))}
+          </div>
+          <p class="text-sm text-zinc-600 leading-relaxed mb-3 max-w-xl">
+            {project.description}
+          </p>
+          <a
+            href={`/projects/${project.slug}`}
+            class="text-sm text-stone-600 hover:text-zinc-900 transition-colors font-medium"
+          >
+            View project &rarr;
+          </a>
+        </article>
+      ))}
     </div>
+
+    <!-- TODO: Add more projects to src/data/projects.json as they're ready.
+         Suggested future sections: photo gallery, collaborative work, longer research pieces. -->
   </main>
 
   <SiteFooter />
