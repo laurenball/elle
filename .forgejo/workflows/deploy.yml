@@ -1,5 +1,5 @@
 # Builds the Astro site and publishes it to Codeberg Pages on every push to main.
-# Replace elleball.com below (and in astro.config.mjs + public/_redirects).
+# Domain is also set in astro.config.mjs and public/_redirects.
 name: deploy
 
 on:
