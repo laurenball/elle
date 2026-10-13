@@ -10,7 +10,7 @@ positioning at a glance. Essentially a resume with a URL.
 - Astro (static site generator)
 - Tailwind CSS
 - Codeberg Pages, deployed by Forgejo Actions (.forgejo/workflows/deploy.yml) on push to main
-- Codeberg: codeberg.org/<username>/elle
+- Codeberg: codeberg.org/laurenball/elleball
 
 ## Site architecture
 src/
