@@ -9,8 +9,8 @@ positioning at a glance. Essentially a resume with a URL.
 ## Tech stack
 - Astro (static site generator)
 - Tailwind CSS
-- Netlify (auto-deploys on git push to main)
-- GitHub: github.com/laurenball/elle
+- Codeberg Pages, deployed by Forgejo Actions (.forgejo/workflows/deploy.yml) on push to main
+- Codeberg: codeberg.org/<username>/elle
 
 ## Site architecture
 src/
@@ -57,4 +57,6 @@ src/
 - Author profile: https://thevernacular.org/authors/elle
 
 ## Deployment
-git add . → git commit -m "message" → git push → auto-deploys ~30s
+git add . → git commit -m "message" → git push → Forgejo Actions builds and publishes
+- Canonical domain is the bare domain (no www); www redirects via public/_redirects
+- Domain appears in astro.config.mjs, .forgejo/workflows/deploy.yml, public/_redirects

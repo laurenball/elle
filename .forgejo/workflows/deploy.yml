@@ -1,0 +1,41 @@
+# Builds the Astro site and publishes it to Codeberg Pages on every push to main.
+# Replace yourdomain.com below (and in astro.config.mjs + public/_redirects).
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: codeberg-small
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      # First deploy must use http:// (no TLS cert exists yet).
+      # After the first successful run, change both to https://.
+      - name: Publish apex domain
+        uses: https://codeberg.org/git-pages/action@v2
+        with:
+          site: http://yourdomain.com/
+          server: codeberg.page
+          token: ${{ forge.token }}
+          source: dist/
+
+      # Same build published to www; public/_redirects sends it to the apex.
+      - name: Publish www (redirects to apex)
+        uses: https://codeberg.org/git-pages/action@v2
+        with:
+          site: http://www.yourdomain.com/
+          server: codeberg.page
+          token: ${{ forge.token }}
+          source: dist/
