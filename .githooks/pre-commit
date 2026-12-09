@@ -1,0 +1,12 @@
+#!/bin/sh
+# Seals the portfolio text before every commit, and refuses any commit that
+# would put the readable profile.ts into git.
+
+if git diff --cached --name-only | grep -q '^src/data/profile\.ts$'; then
+  echo "pre-commit: src/data/profile.ts is readable text and must not be committed."
+  echo "            Run: git rm --cached src/data/profile.ts"
+  exit 1
+fi
+
+node scripts/seal.mjs || exit 1
+git add src/data/profile.sealed.json

@@ -1,20 +1,28 @@
 # elle
 
-Personal portfolio site. Astro + Tailwind, hosted on Codeberg Pages.
+A password-protected portfolio. Astro, hosted on GitHub Pages.
 
-## Develop
+## Setup
 
 ```sh
 npm install
-npm run dev      # http://localhost:4321
-npm run build    # output in dist/
+echo 'PORTFOLIO_PASSWORD=your-password' > .env
+npm run dev      # http://localhost:4321 (unlocked preview)
 ```
+
+## How the password works
+
+- **Page:** the built page is encrypted; visitors type the password to read it.
+- **Source:** the portfolio text (`src/data/profile.ts`) never goes into git. A
+  pre-commit hook encrypts it into `src/data/profile.sealed.json`, which is what
+  the repository holds. `npm run dev` and `npm run build` decrypt it if needed.
+- Edit `src/data/profile.ts`, commit, push. That's all.
+- Restore the text from git: `npm run unseal` (keeps a `.bak` of local edits).
 
 ## Deploy
 
-Push to `main`. The Forgejo Actions workflow in `.forgejo/workflows/deploy.yml`
-builds the site and publishes `dist/` to Codeberg Pages at the bare domain.
-`www` is published too and redirected to the bare domain by `public/_redirects`.
+Push to `main`. GitHub Actions builds and publishes. Needs the repository
+secret `PORTFOLIO_PASSWORD`, the same password as in `.env`.
 
 ## License
 

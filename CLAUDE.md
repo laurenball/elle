@@ -1,62 +1,46 @@
-# Personal Site — Claude Code Context
+# Portfolio — Claude Code Context
 
 ## What this is
-My professional identity and portfolio site. Audience is editors,
-potential employers, and collaborators. This is a credential —
-it should convey taste, intelligence, and clear professional
-positioning at a glance. Essentially a resume with a URL.
+A single-page, password-protected portfolio for Lauren Ball, built for an
+application to become an OpenWorks Partner (OpenAI's program of local partners
+who give small businesses free, hands-on AI help; partners give 4 days a month
+plus 1 monthly workshop, in person; Atlanta is a pilot city).
 
-## Tech stack
-- Astro (static site generator)
-- Tailwind CSS
-- Codeberg Pages, deployed by Forgejo Actions (.forgejo/workflows/deploy.yml) on push to main
-- Codeberg: codeberg.org/laurenball/elleball
+The previous personal site (writing, projects, gut-restoration page) is archived
+on the git branch `archive/site-v0` (tag `archive-site-v0`).
 
-## Site architecture
-src/
-  components/
-    SiteHeader.astro
-    SiteFooter.astro
-    WorkItem.astro
-  layouts/
-    BaseLayout.astro
-  pages/
-    index.astro       ← homepage: hero, short bio, selected work
-    about.astro       ← full bio, credentials
-    writing.astro     ← links to pieces on The Vernacular
-    projects.astro    ← other projects
-    contact.astro     ← contact info
-  data/
-    writing.json      ← published pieces with external URLs
+## Structure
+- `src/data/profile.ts` — ALL copy lives here. Gitignored: only the encrypted
+  `src/data/profile.sealed.json` is committed (the GitHub repo is public). Strings containing "TODO" render
+  from that point on as a highlighted marker on the page.
+- `src/pages/index.astro` — the page: gate + sections. Several sections quote the
+  OpenWorks partner-form questions verbatim and answer them.
+- `src/components/T.astro` — renders copy and highlights TODOs.
+- `src/styles/global.css` — all styling (paper / ink / clay / pine palette,
+  Instrument Serif + Instrument Sans). Includes print styles.
+- `scripts/seal.mjs` / `scripts/unseal.mjs` / `scripts/crypto.mjs` — encrypt the
+  profile for git and decrypt it for dev/build. `.githooks/pre-commit` seals
+  automatically and blocks committing the readable profile.ts.
+- `integrations/vault.mjs` — after build, encrypts everything between
+  `<x-vault-start>` and `<x-vault-end>` (AES-256-GCM, PBKDF2 600k).
 
-## Writing data shape
-{
-  "title": "Article Title",
-  "publication": "The Vernacular",
-  "url": "https://thevernacular.org/articles/slug",
-  "date": "2026-04-24",
-  "excerpt": "One sentence description."
-}
-
-## Design principles
-- Restrained and professional — a credential, not a showpiece
-- Clear hierarchy: who I am → what I do → work → contact
-- Strong typographic presence without being decorative
-- Looks trustworthy to a senior editor or hiring manager
-- Should look good printed (PDF resume use case)
-- Mobile-first, fast, clean
+## Password
+- Real encryption, not a JS overlay: the published HTML holds only ciphertext.
+- Local: `PORTFOLIO_PASSWORD=...` in `.env` (gitignored; see `.env.example`).
+- CI: repository secret `PORTFOLIO_PASSWORD` on GitHub. Build fails without it.
+- One password does both jobs: it seals the source in git and locks the page.
+- Shareable unlock link: `https://elleball.com/#key=<password>` (fragment is never
+  sent to the server and is removed from the address bar on load).
+- `npm run dev` shows the page unlocked; the gate only exists in built output.
 
 ## Tone
-- First person, confident, specific
-- Actual sentences that sound like a person wrote them
-- No buzzwords or vague descriptors
-- All bio and personal content is placeholder — Elle will write it herself
-
-## Key external links
-- Publication: https://thevernacular.org
-- Author profile: https://thevernacular.org/authors/elle
+- First person, confident, specific. No buzzwords.
+- Lauren writes her own bio and case-study copy; drafts are marked TODO.
+- Do not invent roles, dates, results or testimonials.
 
 ## Deployment
-git add . → git commit -m "message" → git push → Forgejo Actions builds and publishes
-- Canonical domain is the bare domain (no www); www redirects via public/_redirects
-- Domain appears in astro.config.mjs, .forgejo/workflows/deploy.yml, public/_redirects
+Push to `main` → GitHub Actions (.github/workflows/deploy.yml) builds and
+publishes to GitHub Pages at elleball.com (custom domain in public/CNAME;
+GitHub redirects www to the apex once both DNS records exist).
+Codeberg (old host) is kept only as history; the Codeberg remote is still `origin`
+until the GitHub repo is added.

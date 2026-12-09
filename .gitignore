@@ -22,3 +22,7 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Readable portfolio text. Only the encrypted profile.sealed.json is committed.
+src/data/profile.ts
+*.bak

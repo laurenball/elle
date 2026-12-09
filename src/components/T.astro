@@ -1,0 +1,10 @@
+---
+// Renders a piece of copy from profile.ts. Anything from "TODO" onwards shows as
+// a highlighted marker, so unfinished copy is easy to spot.
+interface Props { text: string; as?: string; class?: string }
+const { text, as: Tag = 'span', class: cls } = Astro.props;
+const at = text.indexOf('TODO');
+const done = at === -1 ? text : text.slice(0, at);
+const todo = at === -1 ? '' : text.slice(at).replace(/^TODO\s*[—-]?\s*/, '');
+---
+<Tag class={cls}>{done}{at !== -1 && <span class="todo">{todo}</span>}</Tag>

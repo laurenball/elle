@@ -6,9 +6,14 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
+    "predev": "node scripts/unseal.mjs",
     "dev": "astro dev",
+    "prebuild": "node scripts/unseal.mjs",
     "build": "astro build",
     "preview": "astro preview",
+    "seal": "node scripts/seal.mjs",
+    "unseal": "node scripts/unseal.mjs --force",
     "astro": "astro"
   },
   "dependencies": {
