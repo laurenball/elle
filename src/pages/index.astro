@@ -2,15 +2,18 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import T from '../components/T.astro';
 import {
-  person, fit, caseStudy, areas, communityDay, workshops, month,
+  person, reasons, networkIntro, sectors, network, bridgeIntro, bridge, parallel,
+  fit, caseStudy, areas, communityDay, workshops, month,
   experience, volunteering, education, honors, publications, certifications,
   builds, testimonials,
 } from '../data/profile';
 
 const sections = [
-  ['fit', 'Fit'],
+  ['network', 'Atlanta network'],
+  ['bridge', 'The bridge'],
+  ['parallel', 'Parallel Consulting'],
+  ['criteria', 'The criteria, met'],
   ['problem', 'A real problem'],
-  ['areas', 'Hands-on areas'],
   ['day', 'First community day'],
   ['month', 'A month, in practice'],
   ['experience', 'Experience'],
@@ -21,6 +24,18 @@ const sections = [
   ['contact', 'Contact'],
 ];
 const num = (i: number) => String(i + 1).padStart(2, '0');
+const n = (id: string) => num(sections.findIndex(([s]) => s === id));
+
+// Network diagram: Lauren at the centre, ties around her, grouped by sector.
+const R = 190, CX = 320, CY = 260;
+const nodes = network.map((t, i) => {
+  const a = -Math.PI / 2 + (i / network.length) * Math.PI * 2;
+  const x = CX + R * Math.cos(a), y = CY + R * Math.sin(a);
+  const anchor = Math.abs(Math.cos(a)) < 0.2 ? 'middle' : Math.cos(a) > 0 ? 'start' : 'end';
+  const lx = CX + (R + 22) * Math.cos(a), ly = CY + (R + 22) * Math.sin(a) + 4;
+  return { ...t, i, x, y, lx, ly, anchor, color: sectors[t.sector as keyof typeof sectors].color };
+});
+const usedSectors = Object.entries(sectors).filter(([k]) => network.some((t) => t.sector === k));
 
 // Calendar grid for the "month" section, Monday first.
 const first = new Date(month.year, month.monthIndex, 1);
@@ -66,10 +81,21 @@ while (cells.length % 7) cells.push(null);
     <main id="top">
       <!-- HERO -->
       <header class="hero">
-        <p class="eyebrow">Application · OpenWorks Partner · {person.location}</p>
+        <p class="eyebrow">Why Lauren Ball should be an OpenWorks Partner in Atlanta</p>
         <h1>{person.name}</h1>
         <p class="positioning"><T text={person.positioning} /></p>
         {person.intro.map((p) => <T as="p" class="intro" text={p} />)}
+        <ol class="reasons">
+          {reasons.map((r, i) => (
+            <li>
+              <a href={`#${r.id}`}>
+                <span class="r-num">{num(i)}</span>
+                <h3>{r.title}</h3>
+                <p>{r.body}</p>
+              </a>
+            </li>
+          ))}
+        </ol>
         <ul class="facts">
           <li><b>Based in</b>{person.location}</li>
           <li><b>In person</b>Yes, metro Atlanta</li>
@@ -78,10 +104,87 @@ while (cells.length % 7) cells.push(null);
         </ul>
       </header>
 
-      <!-- 01 FIT -->
-      <section id="fit">
-        <h2><span>01</span>Fit</h2>
-        <p class="lede">OpenWorks asks for three things in a partner. Here is the evidence for each.</p>
+      <!-- NETWORK -->
+      <section id="network">
+        <h2><span>{n('network')}</span>An Atlanta network, ready to carry this</h2>
+        <p class="lede">{networkIntro}</p>
+        <div class="net">
+          <svg viewBox="0 0 640 520" class="net-svg" role="img" aria-label="Diagram of Lauren's Atlanta network">
+            {nodes.map((t) => <line x1={CX} y1={CY} x2={t.x} y2={t.y} stroke={t.color} stroke-opacity=".35" stroke-width="1.5" />)}
+            {nodes.map((t, i) => {
+              const nx = nodes[(i + 1) % nodes.length];
+              return <line x1={t.x} y1={t.y} x2={nx.x} y2={nx.y} class="net-ring" />;
+            })}
+            <circle cx={CX} cy={CY} r="58" class="net-core" />
+            <text x={CX} y={CY - 4} text-anchor="middle" class="net-core-t">Lauren</text>
+            <text x={CX} y={CY + 16} text-anchor="middle" class="net-core-s">Atlanta</text>
+            {nodes.map((t) => (
+              <a href={`#tie-${t.i}`} class="net-node">
+                <circle cx={t.x} cy={t.y} r="13" fill={t.color} />
+                <text x={t.lx} y={t.ly} text-anchor={t.anchor}>{t.short}</text>
+              </a>
+            ))}
+          </svg>
+          <ul class="net-key">
+            {usedSectors.map(([, v]) => <li><i style={`background:${v.color}`}></i>{v.label}</li>)}
+          </ul>
+        </div>
+        <div class="ties">
+          {nodes.map((t) => (
+            <article id={`tie-${t.i}`} style={`--c:${t.color}`}>
+              <p class="tie-sector">{sectors[t.sector as keyof typeof sectors].label}</p>
+              <h3>{t.name}</h3>
+              <dl>
+                <dt>My tie</dt><T as="dd" text={t.tie} />
+                <dt>Who they reach</dt><T as="dd" text={t.reaches} />
+                <dt>How OpenWorks spreads</dt><T as="dd" text={t.spread} />
+              </dl>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <!-- BRIDGE -->
+      <section id="bridge">
+        <h2><span>{n('bridge')}</span>The bridge</h2>
+        <p class="lede">{bridgeIntro}</p>
+        <div class="bridge">
+          <div class="bridge-head"><span></span><span>The deep end</span><span></span><span>What it became</span></div>
+          {bridge.map((b) => (
+            <div class:list={['bridge-row', { next: b.next }]}>
+              <span class="b-role">{b.role}</span>
+              <T as="span" class="b-deep" text={b.deep} />
+              <span class="b-arrow" aria-hidden="true">→</span>
+              <T as="span" class="b-clear" text={b.clear} />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- PARALLEL -->
+      <section id="parallel">
+        <h2><span>{n('parallel')}</span>Parallel Consulting</h2>
+        <div class="par">
+          <div class="par-main">
+            <p class="par-tag">“{parallel.tagline}”</p>
+            <T as="p" text={parallel.what} />
+            <h3 class="sub">Why I started it</h3>
+            <T as="p" text={parallel.why} />
+            <h3 class="sub">Why it makes me a stronger partner</h3>
+            <T as="p" text={parallel.fit} />
+            <p class="par-link"><a href={parallel.site} target="_blank" rel="noopener noreferrer">parallelconsulting.net ↗</a></p>
+          </div>
+          <ul class="par-services">
+            {parallel.services.map((x) => <li><b>{x.name}</b>{x.body}</li>)}
+            <li class="belief">{parallel.belief}</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- CRITERIA -->
+      <section id="criteria">
+        <h2><span>{n('criteria')}</span>The criteria, met</h2>
+        <p class="lede">OpenWorks asks for three things in a partner. Here is the evidence for each, then the form's checklist.</p>
         <div class="fit">
           {fit.map((f) => (
             <article>
@@ -91,11 +194,23 @@ while (cells.length % 7) cells.push(null);
             </article>
           ))}
         </div>
+        <p class="question" style="margin-top:3rem">“Which areas do you have hands-on experience with?”</p>
+        <ul class="areas">
+          {areas.map((a) => (
+            <li class={a.checked ? 'on' : 'off'}>
+              <span class="box" aria-hidden="true">{a.checked ? '✓' : ''}</span>
+              <div>
+                <strong>{a.name}</strong>
+                {a.checked && a.evidence && <T as="p" text={a.evidence} />}
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <!-- 02 PROBLEM -->
+      <!-- PROBLEM -->
       <section id="problem">
-        <h2><span>02</span>A real problem, solved with AI</h2>
+        <h2><span>{n('problem')}</span>A real problem, solved with AI</h2>
         <p class="question">“Tell us about a real problem you used AI to solve or helped someone else solve. What did you do, and what changed?”</p>
         <div class="case">
           <T as="h3" text={caseStudy.title} />
@@ -112,26 +227,9 @@ while (cells.length % 7) cells.push(null);
         </div>
       </section>
 
-      <!-- 03 AREAS -->
-      <section id="areas">
-        <h2><span>03</span>Hands-on areas</h2>
-        <p class="question">“Which areas do you have hands-on experience with?”</p>
-        <ul class="areas">
-          {areas.map((a) => (
-            <li class={a.checked ? 'on' : 'off'}>
-              <span class="box" aria-hidden="true">{a.checked ? '✓' : ''}</span>
-              <div>
-                <strong>{a.name}</strong>
-                {a.checked && a.evidence && <T as="p" text={a.evidence} />}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <!-- 04 COMMUNITY DAY -->
+      <!-- COMMUNITY DAY -->
       <section id="day">
-        <h2><span>04</span>My first community day</h2>
+        <h2><span>{n('day')}</span>My first community day</h2>
         <p class="question">“Who would you work with on your first community day, and what would you work on together?”</p>
         <div class="day-intro">
           <p><b>Who.</b> <T text={communityDay.who} /></p>
@@ -149,7 +247,7 @@ while (cells.length % 7) cells.push(null);
 
       <!-- 05 MONTH -->
       <section id="month">
-        <h2><span>05</span>A month, in practice</h2>
+        <h2><span>{n('month')}</span>A month, in practice</h2>
         <p class="question">“Can you commit four full days per month to providing free, hands-on AI help to local small businesses, plus one monthly workshop?”</p>
         <p class="answer">Yes. Here is what that looks like.</p>
         <div class="month">
@@ -181,7 +279,7 @@ while (cells.length % 7) cells.push(null);
 
       <!-- 06 EXPERIENCE -->
       <section id="experience">
-        <h2><span>06</span>Experience</h2>
+        <h2><span>{n('experience')}</span>Experience</h2>
         <ul class="rows">
           {experience.map((e) => (
             <li>
@@ -198,7 +296,7 @@ while (cells.length % 7) cells.push(null);
 
       <!-- 07 COMMUNITY -->
       <section id="community">
-        <h2><span>07</span>Community record</h2>
+        <h2><span>{n('community')}</span>Community record</h2>
         <p class="lede">The work I’ve done for free, long before anyone offered a stipend for it.</p>
         <ul class="rows">
           {volunteering.map((v) => (
@@ -216,7 +314,7 @@ while (cells.length % 7) cells.push(null);
 
       <!-- 08 EDUCATION -->
       <section id="education">
-        <h2><span>08</span>Education & research</h2>
+        <h2><span>{n('education')}</span>Education & research</h2>
         <div class="cols">
           <div>
             <h3 class="sub">Education</h3>
@@ -239,7 +337,7 @@ while (cells.length % 7) cells.push(null);
 
       <!-- 09 BUILDS -->
       <section id="builds">
-        <h2><span>09</span>Things I’ve built</h2>
+        <h2><span>{n('builds')}</span>Things I’ve built</h2>
         <div class="builds">
           {builds.map((b) => {
             const Tag = b.link ? 'a' : 'div';
@@ -256,7 +354,7 @@ while (cells.length % 7) cells.push(null);
 
       <!-- 10 TESTIMONIALS -->
       <section id="words">
-        <h2><span>10</span>In others’ words</h2>
+        <h2><span>{n('words')}</span>In others’ words</h2>
         <div class="quotes">
           {testimonials.map((t) => (
             <figure>
@@ -269,7 +367,7 @@ while (cells.length % 7) cells.push(null);
 
       <!-- 11 CONTACT -->
       <section id="contact" class="contact">
-        <h2><span>11</span>Contact</h2>
+        <h2><span>{n('contact')}</span>Contact</h2>
         <p class="big">Let’s get to work in Atlanta.</p>
         <ul class="plain">
           <li><b>Email</b><T text={person.email} /></li>
@@ -281,6 +379,43 @@ while (cells.length % 7) cells.push(null);
   </div>
   <x-vault-end></x-vault-end>
   </div>
+
+  {import.meta.env.DEV && (
+    <div class="fontpick">
+      <label for="fontpick">Headline font (dev only)</label>
+      <select id="fontpick">
+        <option value="Bricolage Grotesque|600">Bricolage Grotesque</option>
+        <option value="Fraunces|500">Fraunces</option>
+        <option value="Newsreader|500">Newsreader</option>
+        <option value="DM Serif Display|400">DM Serif Display</option>
+        <option value="Space Grotesk|500">Space Grotesk</option>
+        <option value="Syne|600">Syne</option>
+        <option value="Libre Caslon Display|400">Libre Caslon Display</option>
+        <option value="Instrument Serif|400">Instrument Serif (old)</option>
+      </select>
+      <script is:inline>
+        (() => {
+          const sel = document.getElementById('fontpick');
+          const apply = (v) => {
+            const [fam, w] = v.split('|');
+            const id = 'gf-' + fam.replace(/ /g, '-');
+            if (!document.getElementById(id)) {
+              const l = document.createElement('link');
+              l.id = id; l.rel = 'stylesheet';
+              l.href = 'https://fonts.googleapis.com/css2?family=' + fam.replace(/ /g, '+') + ':wght@' + w + '&display=swap';
+              document.head.appendChild(l);
+            }
+            document.documentElement.style.setProperty('--display', `'${fam}', Georgia, serif`);
+            document.documentElement.style.setProperty('--dw', w);
+            localStorage.setItem('fontpick', v);
+          };
+          const saved = localStorage.getItem('fontpick');
+          if (saved) { sel.value = saved; apply(saved); }
+          sel.addEventListener('change', () => apply(sel.value));
+        })();
+      </script>
+    </div>
+  )}
 
   <script>
     // Gate: decrypts the sealed portfolio in the browser. In `astro dev` there is
