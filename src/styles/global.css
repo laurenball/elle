@@ -304,6 +304,49 @@ a.build:hover { border-color: var(--ink); transform: translateY(-2px); }
 .closing .big { font: var(--dw) clamp(2rem, 4.5vw, 3rem)/1.05 var(--display); margin-bottom: 1rem; }
 .contact-line { color: var(--ink-2); }
 
+/* v3: intro "now", knowledge, skill, network */
+.now { display: flex; gap: 1.25rem; margin-top: 2rem; padding: 1.25rem 1.5rem; border: 1px solid var(--ink); border-radius: 4px; max-width: 46rem; }
+.now-label { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--clay); font-weight: 600; padding-top: .25rem; }
+.now p { color: var(--ink-2); font-size: .95rem; }
+.now p + p { margin-top: .4rem; }
+.now b { color: var(--ink); }
+.reasons .r-num { display: block; }
+.asks { color: var(--ink-2); max-width: 42rem; margin-bottom: 2.25rem; font-size: 1.05rem; }
+.asks b { color: var(--ink); }
+.know { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; margin-bottom: 2.5rem; }
+.know-list li { padding: .6rem 0; border-bottom: 1px solid var(--rule); }
+.know-list b { display: block; font-weight: 600; }
+.know-list span { font-size: .88rem; color: var(--ink-2); }
+.case { margin-bottom: 1.25rem; }
+.case-q { font-size: .85rem; color: var(--clay); font-weight: 500; margin-bottom: .6rem; }
+.case h3 { font-size: 1.4rem; margin-bottom: 1.25rem; }
+.cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
+.cases article { background: var(--paper-2); border-radius: 4px; padding: 1.25rem; }
+.cases .tags { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--pine); font-weight: 600; margin-bottom: .4rem; }
+.cases h4 { font-size: 1rem; font-weight: 600; margin-bottom: .5rem; }
+.cases p { font-size: .9rem; color: var(--ink-2); margin-top: .35rem; }
+.cases p b { color: var(--ink); font-weight: 600; }
+#skill .bridge { margin-bottom: 1.5rem; }
+.plain-sub { text-transform: none; letter-spacing: 0; font-size: .9rem; color: var(--ink-2); font-weight: 400; }
+.steps h4 { font-size: .95rem; font-weight: 600; margin: .2rem 0 .3rem; }
+.ws-line { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: baseline; margin-top: 1.5rem; font-size: .9rem; color: var(--ink-2); }
+.ws b { color: var(--ink); font-weight: 600; }
+#network .net { grid-template-columns: 1fr 12rem; margin-bottom: 2rem; }
+.net-core-t { font-size: 22px; }
+.net-node text { font: 500 12.5px var(--sans); fill: var(--ink); }
+.net-node circle { stroke: var(--paper); stroke-width: 2.5; }
+.atl { max-width: 44rem; }
+.atl p { font-size: 1.15rem; line-height: 1.65; margin-bottom: 1rem; }
+.atl .atl-lead { font: var(--dw) clamp(2.5rem, 6vw, 4rem)/1 var(--display); color: var(--clay); margin-bottom: 1.25rem; }
+.appeal { margin: 2rem 0 0; max-width: 44rem; background: var(--ink); color: var(--paper); padding: 1.75rem 2rem; border-radius: 4px; font: var(--dw) 1.3rem/1.45 var(--display); }
+.bg summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 1.25rem; flex-wrap: wrap; }
+.bg summary::-webkit-details-marker { display: none; }
+.bg summary h2 { margin: 0; }
+.bg-hint { font-size: .85rem; color: var(--ink-3); }
+.bg-hint::after { content: '  +'; color: var(--clay); font-weight: 600; }
+.bg[open] .bg-hint::after { content: '  −'; }
+.bg .cv { margin-top: 2rem; }
+
 /* Dev-only font picker */
 .fontpick { position: fixed; right: 1rem; bottom: 1rem; z-index: 60; background: var(--ink); color: var(--paper); padding: .6rem .8rem; border-radius: 6px; font-size: .75rem; display: grid; gap: .3rem; box-shadow: 0 6px 20px #0003; }
 .fontpick select { font: .85rem var(--sans); padding: .25rem; }
@@ -314,7 +357,8 @@ a.build:hover { border-color: var(--ink); transform: translateY(-2px); }
   .index { display: none; }
   main { padding-top: 2.5rem; }
   section { padding-top: 3rem; margin-top: 2.5rem; }
-  .month, .par, .net, .cv { grid-template-columns: 1fr; }
+  .month, .par, .net, .cv, .know, #network .net { grid-template-columns: 1fr; }
+  .now { flex-direction: column; gap: .5rem; }
   .ties { grid-template-columns: 1fr; }
   .ties-head { display: none; }
   .tie { display: block; padding: .75rem 0; border-bottom: 1px solid var(--rule); }
@@ -335,6 +379,7 @@ a.build:hover { border-color: var(--ink); transform: translateY(-2px); }
 @media print {
   body { background: #fff; font-size: 10.5pt; }
   .gate, .index, .print, .fontpick { display: none !important; }
+  .bg .cv { display: grid !important; }
   .page { display: block; }
   main { padding: 0; }
   section { break-inside: avoid-page; padding-top: 1.5rem; margin-top: 1.5rem; }

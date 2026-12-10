@@ -2,42 +2,40 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import T from '../components/T.astro';
 import {
-  person, reasons, networkIntro, sectors, network, bridgeIntro, bridge, parallel,
-  fit, caseStudy, areas, communityDay, workshops, month,
-  experience, volunteering, education, honors, publications, certifications,
-  builds, testimonials,
+  person, parallel, pillars, clients, knowledge, skillIntro, bridge, communityDay,
+  workshops, sectors, places, iAmAtlanta, appeal, experience, volunteering,
+  education, honors, builds, testimonials,
 } from '../data/profile';
 
 const sections = [
-  ['network', 'Atlanta network'],
-  ['bridge', 'The bridge'],
-  ['practice', 'In practice'],
-  ['criteria', 'The criteria, met'],
-  ['background', 'Background'],
+  ['knowledge', 'Knowledge'],
+  ['skill', 'Skill'],
+  ['network', 'Network'],
+  ['background', 'Full background'],
 ];
 const num = (i: number) => String(i + 1).padStart(2, '0');
 const n = (id: string) => num(sections.findIndex(([s]) => s === id));
 
-// Network diagram: Lauren at the centre, ties around her, grouped by sector.
-const R = 190, CX = 320, CY = 260;
-const nodes = network.map((t, i) => {
-  const a = -Math.PI / 2 + (i / network.length) * Math.PI * 2;
-  const x = CX + R * Math.cos(a), y = CY + R * Math.sin(a);
-  const anchor = Math.abs(Math.cos(a)) < 0.2 ? 'middle' : Math.cos(a) > 0 ? 'start' : 'end';
-  const lx = CX + (R + 22) * Math.cos(a), ly = CY + (R + 22) * Math.sin(a) + 4;
-  return { ...t, i, x, y, lx, ly, anchor, color: sectors[t.sector as keyof typeof sectors].color };
-});
-const usedSectors = Object.entries(sectors).filter(([k]) => network.some((t) => t.sector === k));
+const featured = clients.find((c) => c.featured);
+const knowCases = clients.filter((c) => c.section === 'knowledge' && !c.featured);
+const skillCases = clients.filter((c) => c.section === 'skill');
 
-// Calendar grid for the "month" section, Monday first.
-const first = new Date(month.year, month.monthIndex, 1);
-const daysIn = new Date(month.year, month.monthIndex + 1, 0).getDate();
-const lead = (first.getDay() + 6) % 7;
-const cells: (number | null)[] = [
-  ...Array(lead).fill(null),
-  ...Array.from({ length: daysIn }, (_, i) => i + 1),
-];
-while (cells.length % 7) cells.push(null);
+// Network graph: places grouped by sector into wedges around the centre.
+type SectorKey = keyof typeof sectors;
+const W = 760, H = 560, CX = W / 2, CY = H / 2;
+const order = Object.keys(sectors) as SectorKey[];
+const sorted = [...places].sort((a, b) => order.indexOf(a.sector as SectorKey) - order.indexOf(b.sector as SectorKey));
+const nodes = sorted.map((p, i) => {
+  const a = -Math.PI / 2 + ((i + 0.5) / sorted.length) * Math.PI * 2;
+  const r = i % 2 ? 235 : 170;
+  const x = CX + r * Math.cos(a), y = CY + r * Math.sin(a) * 0.82;
+  const c = Math.cos(a);
+  const anchor = Math.abs(c) < 0.25 ? 'middle' : c > 0 ? 'start' : 'end';
+  const off = Math.abs(c) < 0.25 ? 0 : c > 0 ? 12 : -12;
+  const ly = Math.abs(c) < 0.25 ? (Math.sin(a) > 0 ? y + 22 : y - 14) : y + 4;
+  return { ...p, x, y, lx: x + off, ly, anchor, color: sectors[p.sector as SectorKey].color };
+});
+const usedSectors = order.filter((k) => places.some((p) => p.sector === k)).map((k) => sectors[k]);
 ---
 
 <BaseLayout title="Lauren Ball — OpenWorks partner portfolio">
@@ -71,69 +69,83 @@ while (cells.length % 7) cells.push(null);
     </nav>
 
     <main id="top">
+      <!-- INTRO -->
       <header class="hero">
         <p class="eyebrow">Why Lauren Ball should be an OpenWorks Partner in Atlanta</p>
         <h1>{person.name}</h1>
         <p class="positioning"><T text={person.positioning} /></p>
-        {person.intro.map((p) => <T as="p" class="intro" text={p} />)}
+        <T as="p" class="intro" text={person.summary} />
+        <div class="now">
+          <span class="now-label">Now</span>
+          <div>
+            <p><b>{parallel.role}.</b> {parallel.tagline} <a href={parallel.site} target="_blank" rel="noopener noreferrer">parallelconsulting.net ↗</a></p>
+            <p>{parallel.line}</p>
+          </div>
+        </div>
         <ol class="reasons">
-          {reasons.map((r, i) => (
+          {pillars.map((p, i) => (
             <li>
-              <a href={`#${r.id === 'parallel' ? 'bridge' : r.id}`}>
-                <span class="r-num">{num(i)}</span>
-                <h3>{r.title}</h3>
-                <p>{r.body}</p>
+              <a href={`#${p.id}`}>
+                <span class="r-num">{num(i)} · OpenWorks asks: {p.asks}</span>
+                <h3>{p.title}</h3>
+                <p>{p.body}</p>
               </a>
             </li>
           ))}
         </ol>
       </header>
 
-      <!-- NETWORK -->
-      <section id="network">
-        <h2><span>{n('network')}</span>An Atlanta network, ready to carry this</h2>
-        <p class="lede">{networkIntro}</p>
-        <div class="net">
-          <svg viewBox="0 0 640 520" class="net-svg" role="img" aria-label="Diagram of Lauren's Atlanta network">
-            {nodes.map((t) => <line x1={CX} y1={CY} x2={t.x} y2={t.y} stroke={t.color} stroke-opacity=".35" stroke-width="1.5" />)}
-            {nodes.map((t, i) => {
-              const nx = nodes[(i + 1) % nodes.length];
-              return <line x1={t.x} y1={t.y} x2={nx.x} y2={nx.y} class="net-ring" />;
-            })}
-            <circle cx={CX} cy={CY} r="58" class="net-core" />
-            <text x={CX} y={CY - 4} text-anchor="middle" class="net-core-t">Lauren</text>
-            <text x={CX} y={CY + 16} text-anchor="middle" class="net-core-s">Atlanta</text>
-            {nodes.map((t) => (
-              <a href={`#tie-${t.i}`} class="net-node">
-                <circle cx={t.x} cy={t.y} r="13" fill={t.color} />
-                <text x={t.lx} y={t.ly} text-anchor={t.anchor}>{t.short}</text>
-              </a>
-            ))}
-          </svg>
-          <ul class="net-key">
-            {usedSectors.map(([, v]) => <li><i style={`background:${v.color}`}></i>{v.label}</li>)}
-          </ul>
-        </div>
-        <div class="ties">
-          <div class="ties-head"><span>Where I’m known</span><span>My tie</span><span>Who OpenWorks reaches through them</span></div>
-          {nodes.map((t) => (
-            <div class="tie" id={`tie-${t.i}`} style={`--c:${t.color}`}>
-              <h3>{t.name}</h3>
-              <T as="p" text={t.tie} />
-              <T as="p" text={t.reaches} />
+      <!-- KNOWLEDGE -->
+      <section id="knowledge">
+        <h2><span>{n('knowledge')}</span>Knowledge</h2>
+        <p class="asks">OpenWorks asks for someone <b>technically capable</b>. Here is the technical and the business side, and the client work where they meet.</p>
+        <div class="know">
+          {(['technical', 'business'] as const).map((k) => (
+            <div>
+              <h3 class="sub">{k === 'technical' ? 'Technical' : 'Business'}</h3>
+              <ul class="know-list">
+                {knowledge[k].map((x) => <li><b>{x.what}</b><span>{x.where}</span></li>)}
+              </ul>
             </div>
           ))}
         </div>
+
+        {featured && (
+          <article class="case">
+            <p class="case-q">“Tell us about a real problem you used AI to solve. What did you do, and what changed?”</p>
+            <T as="h3" text={featured.who} />
+            <div class="case-grid">
+              <div><h4>The problem</h4><T as="p" text={featured.problem} /></div>
+              <div><h4>What I did</h4><T as="p" text={featured.did} /></div>
+              <div><h4>What changed</h4><T as="p" text={featured.result} /></div>
+            </div>
+          </article>
+        )}
+        <div class="cases">
+          {knowCases.map((c) => (
+            <article>
+              <p class="tags">{c.tags.join(' · ')}</p>
+              <T as="h4" text={c.who} />
+              <T as="p" text={c.problem} />
+              <p><b>Did:</b> <T text={c.did} /></p>
+              <p><b>Result:</b> <T text={c.result} /></p>
+            </article>
+          ))}
+        </div>
+        <div class="chips">
+          <span class="chips-label">Hands-on areas</span>
+          {knowledge.areas.map((a) => <span class="chip">✓ {a}</span>)}
+        </div>
       </section>
 
-      <!-- BRIDGE (+ Parallel) -->
-      <section id="bridge">
-        <h2><span>{n('bridge')}</span>The bridge</h2>
-        <p class="lede">{bridgeIntro}</p>
+      <!-- SKILL -->
+      <section id="skill">
+        <h2><span>{n('skill')}</span>Skill</h2>
+        <p class="asks">OpenWorks asks for someone <b>collaborative and practical</b>. {skillIntro}</p>
         <div class="bridge">
           <div class="bridge-head"><span></span><span>The deep end</span><span></span><span>What it became</span></div>
           {bridge.map((b) => (
-            <div class:list={['bridge-row', { next: b.next }]}>
+            <div class="bridge-row">
               <span class="b-role">{b.role}</span>
               <T as="span" class="b-deep" text={b.deep} />
               <span class="b-arrow" aria-hidden="true">→</span>
@@ -141,133 +153,95 @@ while (cells.length % 7) cells.push(null);
             </div>
           ))}
         </div>
-        <div class="par">
-          <div>
-            <p class="kind">Parallel Consulting · Founder</p>
-            <p class="par-tag">{parallel.tagline}</p>
-            <T as="p" text={parallel.fit} />
-            <T as="p" text={parallel.why} />
-            <p class="par-link"><a href={parallel.site} target="_blank" rel="noopener noreferrer">parallelconsulting.net ↗</a></p>
-          </div>
-          <ul class="par-services">
-            {parallel.services.map((x) => <li>{x.name}</li>)}
-          </ul>
-        </div>
-      </section>
-
-      <!-- IN PRACTICE -->
-      <section id="practice">
-        <h2><span>{n('practice')}</span>In practice</h2>
-
-        <p class="question">“Tell us about a real problem you used AI to solve. What did you do, and what changed?”</p>
-        <div class="case">
-          <T as="h3" text={caseStudy.title} />
-          <div class="case-grid">
-            <div><h4>The problem</h4><T as="p" text={caseStudy.context} /></div>
-            <div><h4>What I did</h4><ol>{caseStudy.did.map((d) => <T as="li" text={d} />)}</ol></div>
-            <div><h4>What changed</h4><T as="p" text={caseStudy.changed} /></div>
-          </div>
-        </div>
-
-        <p class="question">“Who would you work with on your first community day, and what would you work on together?”</p>
-        <p class="day-who"><T text={communityDay.who} /></p>
-        <ol class="steps">
-          {communityDay.schedule.map((s) => (
-            <li><time>{s.time}</time><h3>{s.title}</h3><T as="p" text={s.body} /></li>
-          ))}
-        </ol>
-
-        <p class="question">“Can you commit four full days per month, plus one monthly workshop?” <b class="yes">Yes.</b></p>
-        <div class="month">
-          <div class="cal" role="img" aria-label={`${month.label}: community days on the ${month.communityDays.join(', ')}; workshop on the ${month.workshopDay}`}>
-            <p class="cal-label">{month.label}</p>
-            <div class="cal-grid">
-              {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d) => <span class="dow">{d}</span>)}
-              {cells.map((d) => (
-                <span class:list={[
-                  'cell',
-                  { empty: d === null, cd: d !== null && month.communityDays.includes(d), ws: d === month.workshopDay },
-                ]}>{d ?? ''}</span>
-              ))}
-            </div>
-            <p class="cal-key"><i class="k cd"></i>Community day <i class="k ws"></i>Workshop</p>
-          </div>
-          <div class="workshops">
-            <h3>Workshop menu</h3>
-            {workshops.map((w) => (
-              <article><T as="h4" text={w.title} /><T as="p" text={w.body} /></article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <!-- CRITERIA -->
-      <section id="criteria">
-        <h2><span>{n('criteria')}</span>The criteria, met</h2>
-        <div class="fit">
-          {fit.map((f) => (
+        <div class="cases">
+          {skillCases.map((c) => (
             <article>
-              <h3>{f.quality}</h3>
-              <ul>{f.evidence.map((e) => <T as="li" text={e} />)}</ul>
+              <p class="tags">{c.tags.join(' · ')}</p>
+              <T as="h4" text={c.who} />
+              <T as="p" text={c.problem} />
+              <p><b>Did:</b> <T text={c.did} /></p>
+              <p><b>Result:</b> <T text={c.result} /></p>
             </article>
           ))}
         </div>
-        <div class="chips">
-          <span class="chips-label">Hands-on areas</span>
-          {areas.filter((a) => a.checked).map((a) => <span class="chip">✓ {a.name}</span>)}
+        <h3 class="sub" style="margin-top:3rem">A first community day · <span class="plain-sub"><T text={communityDay.who} /></span></h3>
+        <ol class="steps">
+          {communityDay.steps.map((s) => (
+            <li><time>{s.time}</time><h4>{s.title}</h4><T as="p" text={s.body} /></li>
+          ))}
+        </ol>
+        <div class="ws-line">
+          <span class="chips-label">Monthly workshops</span>
+          {workshops.map((w) => <span class="ws"><b>{w.title}.</b> {w.body}</span>)}
         </div>
       </section>
 
-      <!-- BACKGROUND -->
+      <!-- NETWORK -->
+      <section id="network">
+        <h2><span>{n('network')}</span>Network</h2>
+        <p class="asks">OpenWorks asks for someone <b>community-oriented</b>.</p>
+        <div class="net">
+          <svg viewBox={`0 0 ${W} ${H}`} class="net-svg" role="img" aria-label={`Places in Atlanta Lauren is connected to: ${places.map((p) => p.name).join(', ')}`}>
+            {nodes.map((t) => <line x1={CX} y1={CY} x2={t.x} y2={t.y} stroke={t.color} stroke-opacity=".3" stroke-width="1.2" />)}
+            <circle cx={CX} cy={CY} r="48" class="net-core" />
+            <text x={CX} y={CY + 6} text-anchor="middle" class="net-core-t">ATL</text>
+            {nodes.map((t) => (
+              <g class="net-node">
+                <circle cx={t.x} cy={t.y} r="8" fill={t.color} />
+                <text x={t.lx} y={t.ly} text-anchor={t.anchor}>{t.name}</text>
+              </g>
+            ))}
+          </svg>
+          <ul class="net-key">
+            {usedSectors.map((v) => <li><i style={`background:${v.color}`}></i>{v.label}</li>)}
+          </ul>
+        </div>
+        <div class="atl">
+          {iAmAtlanta.map((p, i) => <T as="p" class={i === 0 ? 'atl-lead' : ''} text={p} />)}
+        </div>
+        <blockquote class="appeal"><T text={appeal} /></blockquote>
+      </section>
+
+      <!-- FULL BACKGROUND -->
       <section id="background">
-        <h2><span>{n('background')}</span>Background</h2>
-        <div class="cv">
-          <div>
-            <h3 class="sub">Experience</h3>
-            <ul class="cv-list">
-              {experience.map((e) => (
-                <li>
-                  <b><T text={e.role} />, <T text={e.org} /></b>
-                  <T as="span" class="when" text={e.dates} />
-                  <T as="p" text={e.body} />
-                </li>
-              ))}
-            </ul>
-            <h3 class="sub">Education</h3>
-            <ul class="cv-list">
-              {education.map((e) => <li><b>{e.school}</b><T as="span" class="when" text={e.degree} /><p>{e.note}</p></li>)}
-              {honors.map((h) => <li><b>{h.name}</b><span class="when">{h.org}, {h.year}</span></li>)}
-              {publications.map((p) => <li><b>“{p.title}”</b><span class="when">{p.venue}, {p.year}</span></li>)}
-            </ul>
+        <details class="bg">
+          <summary><h2><span>{n('background')}</span>Full background</h2><span class="bg-hint">Experience, education, community record</span></summary>
+          <div class="cv">
+            <div>
+              <h3 class="sub">Experience</h3>
+              <ul class="cv-list">
+                {experience.map((e) => (
+                  <li><b><T text={e.role} />, <T text={e.org} /></b><T as="span" class="when" text={e.dates} /><T as="p" text={e.body} /></li>
+                ))}
+              </ul>
+              <h3 class="sub">Education & honors</h3>
+              <ul class="cv-list">
+                {education.map((e) => <li><b>{e.school}</b><T as="p" text={e.detail} /></li>)}
+                {honors.map((h) => <li><b>{h.name}</b><span class="when">{h.org}, {h.year}</span></li>)}
+              </ul>
+            </div>
+            <div>
+              <h3 class="sub">Community record</h3>
+              <ul class="cv-list">
+                {volunteering.map((v) => <li><b>{v.role}</b><span class="when">{v.org}, {v.dates}</span></li>)}
+              </ul>
+              <h3 class="sub">Things I’ve built</h3>
+              <ul class="cv-list">
+                {builds.map((b) => (
+                  <li><b>{b.link ? <a href={b.link} target="_blank" rel="noopener noreferrer">{b.title} ↗</a> : b.title}</b><span class="when">{b.kind}</span></li>
+                ))}
+              </ul>
+              <h3 class="sub">Languages</h3>
+              <ul class="cv-list">{person.languages.map((l) => <li><b>{l.name}</b><span class="when">{l.level}</span></li>)}</ul>
+            </div>
           </div>
-          <div>
-            <h3 class="sub">Community record</h3>
-            <ul class="cv-list">
-              {volunteering.map((v) => <li><b>{v.role}</b><span class="when">{v.org}, {v.dates}</span></li>)}
-            </ul>
-            <h3 class="sub">Things I’ve built</h3>
-            <ul class="cv-list">
-              {builds.map((b) => (
-                <li>
-                  <b>{b.link ? <a href={b.link} target="_blank" rel="noopener noreferrer">{b.title} ↗</a> : b.title}</b>
-                  <span class="when">{b.kind}</span>
-                </li>
-              ))}
-            </ul>
-            <h3 class="sub">Languages</h3>
-            <ul class="cv-list">{person.languages.map((l) => <li><b>{l.name}</b><span class="when">{l.level}</span></li>)}</ul>
-          </div>
-        </div>
+        </details>
       </section>
 
-      <!-- CLOSING: testimonials + contact -->
       <footer id="contact" class="closing">
         <div class="quotes">
           {testimonials.map((t) => (
-            <figure>
-              <blockquote><T text={t.quote} /></blockquote>
-              <figcaption><T text={t.who} /></figcaption>
-            </figure>
+            <figure><blockquote><T text={t.quote} /></blockquote><figcaption><T text={t.who} /></figcaption></figure>
           ))}
         </div>
         <p class="big">Let’s get to work in Atlanta.</p>
