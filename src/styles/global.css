@@ -261,6 +261,49 @@ a.build:hover { border-color: var(--ink); transform: translateY(-2px); }
 .par-services b { display: block; color: var(--paper); font-weight: 600; font-size: .95rem; }
 .par-services .belief { border: 0; font: var(--dw) 1.1rem/1.3 var(--display); color: var(--paper); padding-top: 1.2rem; }
 
+/* Compact network table */
+.ties { display: grid; grid-template-columns: 15rem 1fr 1fr; column-gap: 1.5rem; }
+.ties-head, .tie { display: contents; }
+.ties-head span { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); padding-bottom: .6rem; border-bottom: 1px solid var(--ink); }
+.tie > * { padding: .85rem 0; border-bottom: 1px solid var(--rule); font-size: .92rem; color: var(--ink-2); }
+.tie h3 { font-size: .95rem; font-weight: 600; color: var(--ink); padding-left: .8rem; box-shadow: inset 3px 0 0 var(--c); scroll-margin-top: 2rem; }
+
+/* Parallel callout, inside the bridge */
+.par { margin-top: 2.5rem; background: var(--paper-2); border-radius: 4px; padding: 1.75rem; grid-template-columns: 1fr 14rem; gap: 2rem; }
+.par p { color: var(--ink-2); margin-bottom: .75rem; max-width: 38rem; }
+.par .par-tag { font: var(--dw) 1.5rem/1.2 var(--display); color: var(--ink); margin: .3rem 0 .9rem; }
+.par-services li { padding: .55rem 0; color: var(--paper); font-weight: 500; }
+
+/* In practice */
+#practice .question { margin-top: 3rem; }
+#practice .question:first-of-type { margin-top: 0; }
+.yes { font: 600 1rem var(--sans); color: var(--pine); font-style: normal; margin-left: .4rem; }
+.day-who { max-width: 40rem; margin: -1rem 0 1.5rem; color: var(--ink-2); }
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+.steps li { background: var(--paper); padding: 1rem; }
+.steps time { font-size: .75rem; color: var(--clay); font-weight: 600; }
+.steps h3 { font-size: .95rem; font-weight: 600; margin: .2rem 0 .3rem; }
+.steps p { font-size: .85rem; color: var(--ink-2); }
+
+/* Criteria chips */
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: 1.75rem; }
+.chips-label { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin-right: .5rem; }
+.chip { font-size: .82rem; padding: .3rem .75rem; border-radius: 99px; background: var(--pine-soft); color: var(--pine); font-weight: 500; }
+
+/* Background CV */
+.cv { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+.cv .sub:not(:first-child) { margin-top: 2rem; }
+.cv-list li { padding: .55rem 0; border-bottom: 1px solid var(--rule); }
+.cv-list b { display: block; font-weight: 600; font-size: .95rem; }
+.cv-list .when { display: block; font-size: .85rem; }
+.cv-list p { font-size: .88rem; color: var(--ink-2); margin-top: .2rem; }
+
+/* Closing */
+.closing { margin-top: 5rem; padding-top: 3rem; border-top: 1px solid var(--ink); }
+.closing .quotes { margin-bottom: 3rem; }
+.closing .big { font: var(--dw) clamp(2rem, 4.5vw, 3rem)/1.05 var(--display); margin-bottom: 1rem; }
+.contact-line { color: var(--ink-2); }
+
 /* Dev-only font picker */
 .fontpick { position: fixed; right: 1rem; bottom: 1rem; z-index: 60; background: var(--ink); color: var(--paper); padding: .6rem .8rem; border-radius: 6px; font-size: .75rem; display: grid; gap: .3rem; box-shadow: 0 6px 20px #0003; }
 .fontpick select { font: .85rem var(--sans); padding: .25rem; }
@@ -271,7 +314,13 @@ a.build:hover { border-color: var(--ink); transform: translateY(-2px); }
   .index { display: none; }
   main { padding-top: 2.5rem; }
   section { padding-top: 3rem; margin-top: 2.5rem; }
-  .month, .par, .net { grid-template-columns: 1fr; }
+  .month, .par, .net, .cv { grid-template-columns: 1fr; }
+  .ties { grid-template-columns: 1fr; }
+  .ties-head { display: none; }
+  .tie { display: block; padding: .75rem 0; border-bottom: 1px solid var(--rule); }
+  .tie > * { border: 0; padding: .1rem 0; }
+  .tie h3 { padding-left: .6rem; }
+  .steps { grid-template-columns: 1fr; }
   .bridge { grid-template-columns: 1fr; }
   .bridge-head { display: none; }
   .bridge-row { display: block; padding: 1rem 0; border-bottom: 1px solid var(--rule); }
